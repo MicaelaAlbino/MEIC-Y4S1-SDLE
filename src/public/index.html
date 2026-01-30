@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping List</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .header h1 {
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    
+    .client-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .client-input-group {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      min-width: 250px;
+    }
+    
+    .client-input-group input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    
+    .client-input-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+    
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+    
+    .btn-danger {
+      background: #ff4757;
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: #ff3344;
+    }
+    
+    .btn-success {
+      background: #2ed573;
+      color: white;
+    }
+    
+    .status-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 12px;
+    }
+    
+    .status-label {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .toggle-switch {
+      position: relative;
+      width: 60px;
+      height: 30px;
+    }
+    
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ff4757;
+      transition: 0.4s;
+      border-radius: 30px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .toggle-slider {
+      background-color: #2ed573;
+    }
+    
+    input:checked + .toggle-slider:before {
+      transform: translateX(30px);
+    }
+    
+    .status-text {
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    
+    .status-online {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status-offline {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .sync-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .sync-indicator.syncing::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border: 2px solid #667eea;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+
+    .section {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #333;
+    }
+    
+    .add-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .add-form input {
+      flex: 1;
+      min-width: 150px;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .add-form input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .lists-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    
+    .list-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+    }
+    
+    .list-card:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+    
+    .list-card.selected {
+      border-color: #667eea;
+      background: #f0f4ff;
+    }
+    
+    .list-card h3 {
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    .list-card .list-id {
+      font-size: 11px;
+      color: #999;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+    
+    .list-card .list-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .list-card .btn {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    
+    .items-section {
+      display: none;
+    }
+    
+    .items-section.visible {
+      display: block;
+    }
+    
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .item-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .item-card.acquired {
+      background: #d4edda;
+    }
+    
+    .item-card.deleted {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    
+    .item-info {
+      flex: 1;
+      min-width: 120px;
+    }
+    
+    .item-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    
+    .item-quantity {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .quantity-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .quantity-btn.minus {
+      background: #ff4757;
+      color: white;
+    }
+    
+    .quantity-btn.plus {
+      background: #2ed573;
+      color: white;
+    }
+    
+    .quantity-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .quantity-display {
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 60px;
+      text-align: center;
+    }
+    
+    .item-delete {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+    
+    .item-delete:hover {
+      opacity: 1;
+    }
+    
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .modal-overlay.visible {
+      display: flex;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 500px;
+      width: 90%;
+    }
+    
+    .modal h2 {
+      margin-bottom: 20px;
+    }
+    
+    .modal input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2000;
+    }
+    
+    .toast {
+      background: #333;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-top: 10px;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .toast.success {
+      background: #2ed573;
+    }
+    
+    .toast.error {
+      background: #ff4757;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+    
+    .empty-state::before {
+      content: "📋";
+      font-size: 48px;
+      display: block;
+      margin-bottom: 15px;
+    }
+
+
+    .pending-badge {
+      background: #ffc107;
+      color: #333;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+
+    @media (max-width: 600px) {
+      .status-section {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .client-section {
+        flex-direction: column;
+      }
+      
+      .quantity-controls {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Shopping List</h1>
+      
+      <div class="client-section">
+        <div class="client-input-group">
+          <input type="text" id="clientIdInput" placeholder="Enter your Client ID...">
+          <button class="btn btn-primary" onclick="loadClient()">Load</button>
+        </div>
+        
+        <div class="status-section">
+          <span class="status-label">Status:</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="onlineToggle" checked onchange="toggleOnlineStatus()">
+            <span class="toggle-slider"></span>
+          </label>
+          <span id="statusText" class="status-text status-online">Online</span>
+          <div id="syncIndicator" class="sync-indicator"></div>
+        </div>
+      </div>
+      
+      <button class="btn btn-secondary" onclick="forceSync()" id="syncBtn">
+        Force Sync
+      </button>
+    </div>
+    
+    <div class="section" id="listsSection" style="display: none;">
+      <div class="section-header">
+        <span class="section-title">My Lists</span>
+        <button class="btn btn-secondary" onclick="showJoinModal()">
+          Join List
+        </button>
+      </div>
+      
+      <div class="add-form">
+        <input type="text" id="newListName" placeholder="New list name...">
+        <button class="btn btn-primary" onclick="createList()">+ Create List</button>
+      </div>
+      
+      <div id="listsGrid" class="lists-grid">
+        <div class="empty-state">No lists yet. Create one!</div>
+      </div>
+    </div>
+    
+    <div class="section items-section" id="itemsSection">
+      <div class="section-header">
+        <span class="section-title" id="currentListTitle">Items</span>
+        <button class="btn btn-secondary" onclick="copyListId()">
+          Copy List ID
+        </button>
+      </div>
+      
+      <div class="add-form">
+        <input type="text" id="newItemName" placeholder="Item name...">
+        <input type="number" id="newItemQty" placeholder="Qty" value="1" min="1" style="width: 80px;">
+        <button class="btn btn-primary" onclick="addItem()">+ Add Item</button>
+      </div>
+      
+      <div id="itemsList" class="items-list">
+        <div class="empty-state">No items in this list.</div>
+      </div>
+      
+      <button class="btn btn-secondary" onclick="backToLists()" style="margin-top: 20px;">
+        Back to Lists
+      </button>
+    </div>
+  </div>
+  
+
+  <div class="modal-overlay" id="joinModal">
+    <div class="modal">
+      <h2>Join Existing List</h2>
+      <p style="margin-bottom: 15px; color: #666;">
+        Enter the List ID shared with you:
+      </p>
+      <input type="text" id="joinListId" placeholder="List ID (UUID)...">
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="hideJoinModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="joinList()">Join</button>
+      </div>
+    </div>
+  </div>
+  
+
+  <div class="toast-container" id="toastContainer"></div>
+  
+  <script>
+
+    let currentClientID = null;
+    let currentListId = null;
+    let db = { lists: [], items: [] };
+    let isOnline = true;
+    let syncInterval = null;
+    
+    const API_BASE = '';
+    
+
+    function init() {
+
+      const savedClientId = localStorage.getItem('clientID');
+      if (savedClientId) {
+        document.getElementById('clientIdInput').value = savedClientId;
+        loadClient();
+      }
+    }
+    
+
+    
+    async function loadClient() {
+      const clientId = document.getElementById('clientIdInput').value.trim();
+      if (!clientId) {
+        showToast('Enter a Client ID', 'error');
+        return;
+      }
+      
+      currentClientID = clientId;
+      localStorage.setItem('clientID', clientId);
+      
+
+      try {
+        const statusResp = await fetch(`${API_BASE}/status?clientID=${clientId}`);
+        const statusData = await statusResp.json();
+        isOnline = statusData.online;
+        updateStatusUI();
+      } catch (err) {
+        console.warn('Could not get status:', err);
+      }
+      
+      await refreshData();
+      document.getElementById('listsSection').style.display = 'block';
+      
+
+      if (syncInterval) clearInterval(syncInterval);
+      syncInterval = setInterval(refreshData, 5000);
+      
+      showToast(`Cliente: ${clientId}`, 'success');
+    }
+    
+    async function toggleOnlineStatus() {
+      const toggle = document.getElementById('onlineToggle');
+      isOnline = toggle.checked;
+      
+      try {
+        await fetch(`${API_BASE}/status?clientID=${currentClientID}&online=${isOnline}`, {
+          method: 'POST'
+        });
+        updateStatusUI();
+        
+        if (isOnline) {
+          showToast('ONLINE syncing data', 'success');
+          await refreshData();
+        } else {
+          showToast('OFFLINE. Changes will sync when back online.', 'error');
+        }
+      } catch (err) {
+        showToast('ERROR', 'error');
+      }
+    }
+    
+    function updateStatusUI() {
+      const toggle = document.getElementById('onlineToggle');
+      const statusText = document.getElementById('statusText');
+      
+      toggle.checked = isOnline;
+      
+      if (isOnline) {
+        statusText.textContent = 'Online';
+        statusText.className = 'status-text status-online';
+      } else {
+        statusText.textContent = 'Offline';
+        statusText.className = 'status-text status-offline';
+      }
+    }
+    
+
+    async function refreshData() {
+      if (!currentClientID) return;
+      
+      setSyncing(true);
+      
+      try {
+        const response = await fetch(`${API_BASE}/db?clientID=${currentClientID}`);
+        db = await response.json();
+        isOnline = db.online;
+        updateStatusUI();
+        renderLists();
+        
+        if (currentListId) {
+          renderItems();
+        }
+      } catch (err) {
+        console.error('Failed to refresh data:', err);
+      }
+      
+      setSyncing(false);
+    }
+    
+    async function forceSync() {
+      if (!currentClientID) return;
+      
+      if (!isOnline) {
+        showToast('OFFLINE', 'error');
+        return;
+      }
+      
+      setSyncing(true);
+      
+      try {
+        await fetch(`${API_BASE}/db/sync?clientID=${currentClientID}`, {
+          method: 'POST'
+        });
+        await refreshData();
+        showToast('SYNC COMPLETED!', 'success');
+      } catch (err) {
+        showToast('SYNC ERROR', 'error');
+      }
+      
+      setSyncing(false);
+    }
+    
+    function setSyncing(syncing) {
+      const indicator = document.getElementById('syncIndicator');
+      if (syncing) {
+        indicator.className = 'sync-indicator syncing';
+        indicator.textContent = 'Syncing...';
+      } else {
+        indicator.className = 'sync-indicator';
+        indicator.textContent = '';
+      }
+    }
+    
+
+    function renderLists() {
+      const container = document.getElementById('listsGrid');
+      const lists = db.lists.filter(l => !l.deleted);
+      
+      if (lists.length === 0) {
+        container.innerHTML = '<div class="empty-state">No lists yet. Create one!</div>';
+        return;
+      }
+      
+      container.innerHTML = lists.map(list => `
+        <div class="list-card ${list.id === currentListId ? 'selected' : ''}" 
+             onclick="selectList('${list.id}')">
+          <h3>
+            ${escapeHtml(list.name)}
+            ${list.updated ? '<span class="pending-badge">Pending</span>' : ''}
+          </h3>
+          <div class="list-id">${list.id}</div>
+          <div class="list-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-danger" onclick="deleteList('${list.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    async function createList() {
+      const nameInput = document.getElementById('newListName');
+      const name = nameInput.value.trim();
+      
+      if (!name) {
+        showToast('Enter a list name', 'error');
+        return;
+      }
+      
+      try {
+        const response = await fetch(
+          `${API_BASE}/db/add-list?clientID=${currentClientID}&name=${encodeURIComponent(name)}`,
+          { method: 'POST' }
+        );
+        const result = await response.json();
+        
+        nameInput.value = '';
+        await refreshData();
+        showToast(`List "${name}" created!`, 'success');
+      } catch (err) {
+        showToast('ERROR', 'error');
+      }
+    }
+    
+    async function deleteList(listId) {
+      if (!confirm('Want to delete this list?')) return;
+      
+      try {
+        await fetch(
+          `${API_BASE}/db/delete-list?clientID=${currentClientID}&listId=${listId}`,
+          { method: 'POST' }
+        );
+        
+        if (currentListId === listId) {
+          backToLists();
+        }
+        
+        await refreshData();
+        showToast('List deleted', 'success');
+      } catch (err) {
+        showToast('Failed to delete list', 'error');
+      }
+    }
+    
+    function selectList(listId) {
+      currentListId = listId;
+      const list = db.lists.find(l => l.id === listId);
+      
+      document.getElementById('currentListTitle').textContent = `${list.name}`;
+      document.getElementById('itemsSection').classList.add('visible');
+      
+      renderLists();
+      renderItems();
+    }
+    
+    function backToLists() {
+      currentListId = null;
+      document.getElementById('itemsSection').classList.remove('visible');
+      renderLists();
+    }
+    
+    function copyListId() {
+      if (!currentListId) return;
+      
+      navigator.clipboard.writeText(currentListId).then(() => {
+        showToast('List ID copied to clipboard!', 'success');
+      });
+    }
+    
+
+    
+    function showJoinModal() {
+      document.getElementById('joinModal').classList.add('visible');
+      document.getElementById('joinListId').value = '';
+      document.getElementById('joinListId').focus();
+    }
+    
+    function hideJoinModal() {
+      document.getElementById('joinModal').classList.remove('visible');
+    }
+    
+    async function joinList() {
+      const listId = document.getElementById('joinListId').value.trim();
+      
+      if (!listId) {
+        showToast('Please enter a List ID', 'error');
+        return;
+      }
+      
+      try {
+        const response = await fetch(
+          `${API_BASE}/db/join-list?clientID=${currentClientID}&listId=${listId}`,
+          { method: 'POST' }
+        );
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          hideJoinModal();
+          await refreshData();
+          showToast('List joined successfully!', 'success');
+        } else {
+          showToast(result.error || 'Failed to join list', 'error');
+        }
+      } catch (err) {
+        showToast('Failed to join list', 'error');
+      }
+    }
+    
+
+    
+    function renderItems() {
+      const container = document.getElementById('itemsList');
+      const items = db.items.filter(i => i.list_id === currentListId && !i.deleted);
+      
+      if (items.length === 0) {
+        container.innerHTML = '<div class="empty-state">No items in this list. Add some!</div>';
+        return;
+      }
+      
+      container.innerHTML = items.map(item => {
+        const isComplete = item.quantity_acquired >= item.quantity_target;
+        return `
+          <div class="item-card ${isComplete ? 'acquired' : ''}">
+            <div class="item-info">
+              <div class="item-name">
+                ${escapeHtml(item.name)}
+                ${item.updated ? '<span class="pending-badge">Pending</span>' : ''}
+              </div>
+              <div class="item-quantity">
+                Target: ${item.quantity_target}
+              </div>
+            </div>
+            <div class="quantity-controls">
+              <button class="quantity-btn minus" onclick="updateQuantity('${item.id}', ${item.quantity_acquired - 1})">
+                −
+              </button>
+              <div class="quantity-display">
+                ${item.quantity_acquired} / ${item.quantity_target}
+              </div>
+              <button class="quantity-btn plus" onclick="updateQuantity('${item.id}', ${item.quantity_acquired + 1})">
+                +
+              </button>
+            </div>
+            <button class="item-delete" onclick="deleteItem('${item.id}')"> Delete</button>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    async function addItem() {
+      const nameInput = document.getElementById('newItemName');
+      const qtyInput = document.getElementById('newItemQty');
+      
+      const name = nameInput.value.trim();
+      const qty = parseInt(qtyInput.value) || 1;
+      
+      if (!name) {
+        showToast('Enter an item name', 'error');
+        return;
+      }
+      
+      try {
+        await fetch(
+          `${API_BASE}/db/add-item?clientID=${currentClientID}&listId=${currentListId}&name=${encodeURIComponent(name)}&quantity_target=${qty}`,
+          { method: 'POST' }
+        );
+        
+        nameInput.value = '';
+        qtyInput.value = '1';
+        await refreshData();
+        showToast(`Item "${name}" added!`, 'success');
+      } catch (err) {
+        showToast('Failed to add item', 'error');
+      }
+    }
+    
+    async function updateQuantity(itemId, newQty) {
+
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      
+      newQty = Math.max(0, Math.min(newQty, item.quantity_target));
+      
+      try {
+        await fetch(
+          `${API_BASE}/db/update-item?clientID=${currentClientID}&itemId=${itemId}&quantity_acquired=${newQty}`,
+          { method: 'POST' }
+        );
+        
+
+        item.quantity_acquired = newQty;
+        renderItems();
+        
+
+        refreshData();
+      } catch (err) {
+        showToast('Failed to update quantity', 'error');
+      }
+    }
+    
+    async function deleteItem(itemId) {
+      try {
+        await fetch(
+          `${API_BASE}/db/delete-item?clientID=${currentClientID}&itemId=${itemId}`,
+          { method: 'POST' }
+        );
+        
+        await refreshData();
+        showToast('Item deleted', 'success');
+      } catch (err) {
+        showToast('Failed to delete item', 'error');
+      }
+    }
+    
+
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+    
+
+    init();
+  </script>
+</body>
+</html>

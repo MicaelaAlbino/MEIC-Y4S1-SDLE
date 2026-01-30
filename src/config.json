@@ -1,0 +1,35 @@
+{
+  "nodes": [
+    {
+      "id": "node1",
+      "host": "localhost",
+      "port": 8080,
+      "hash_range": [0, 51]
+    },
+    {
+      "id": "node2",
+      "host": "localhost",
+      "port": 8081,
+      "hash_range": [52, 102]
+    },
+    {
+      "id": "node3",
+      "host": "localhost",
+      "port": 8082,
+      "hash_range": [103, 153]
+    },
+    {
+      "id": "node4",
+      "host": "localhost",
+      "port": 8083,
+      "hash_range": [154, 204]
+    },
+    {
+      "id": "node5",
+      "host": "localhost",
+      "port": 8084,
+      "hash_range": [205, 255]
+    }
+  ],
+  "replication_factor": 3
+}
